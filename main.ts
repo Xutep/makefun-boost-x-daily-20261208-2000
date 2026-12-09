@@ -52,6 +52,7 @@ if (posts.length < 1 || posts.length > 4) {
 }
 
 const seen = new Set<string>();
+const clean: string[] = [];
 for (const entry of posts) {
   if (typeof entry !== "string" || !POST_ADDRESS.test(entry)) {
     fail(`Not an X post address: ${JSON.stringify(entry)}`);
@@ -61,9 +62,11 @@ for (const entry of posts) {
     fail(`Post listed twice: ${entry}`);
   }
   seen.add(id);
+  // Canonical form drops any query string or fragment the address carried.
+  clean.push(entry.replace(/[?#].*$/, ""));
 }
 
 mkdirSync(OUTPUT_DIR, { recursive: true });
-const out = `${JSON.stringify({ posts }, null, 2)}\n`;
+const out = `${JSON.stringify({ posts: clean }, null, 2)}\n`;
 writeFileSync(join(OUTPUT_DIR, "POSTS.json"), out, "utf8");
 console.log(`main.ts: wrote ${posts.length} post(s) to ${join(OUTPUT_DIR, "POSTS.json")}`);
